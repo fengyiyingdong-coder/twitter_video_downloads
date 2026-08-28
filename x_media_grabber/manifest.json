@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "X Media URL Grabber",
+  "version": "1.0.0",
+  "description": "抓取 X/Twitter 媒体页的全部帖子 URL 并保存为 txt",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "X Media URL Grabber"
+  },
+  "permissions": ["scripting", "downloads"],
+  "host_permissions": ["https://x.com/*", "https://twitter.com/*"]
+}

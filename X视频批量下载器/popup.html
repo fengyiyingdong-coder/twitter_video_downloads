@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    width: 480px; margin: 0; padding: 0;
+    font: 13px/1.5 system-ui, "Microsoft YaHei", sans-serif;
+    background: #0d1017; color: #dfe4f0;
+  }
+  h3 { margin: 0; padding: 10px 12px; font-size: 14px; background: #131826; border-bottom: 1px solid #232b40;
+       display: flex; align-items: center; justify-content: space-between; }
+  h3 .right { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #8b94ad; font-weight: normal; }
+  .led { width: 9px; height: 9px; border-radius: 50%; background: #39415a; display: inline-block; }
+  .led.ok { background: #31e89b; box-shadow: 0 0 6px #31e89b; }
+  .led.bad { background: #ff4d5e; box-shadow: 0 0 6px #ff4d5e; }
+  .sec { padding: 10px 12px; border-bottom: 1px solid #1c2334; }
+  .sec .title { font-size: 11px; color: #8b94ad; letter-spacing: 1px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  button {
+    padding: 5px 10px; border: 1px solid #33405f; border-radius: 4px;
+    background: #1a2133; color: #c9d2e6; cursor: pointer; font-size: 12px;
+  }
+  button:hover { background: #27324d; }
+  button:disabled { color: #5b6478; cursor: default; }
+  button.primary { background: #b5761a; border-color: #ffd28a; color: #171004; font-weight: bold; padding: 7px 14px; }
+  button.primary:hover { background: #d9922b; }
+  button.danger { background: #2e1420; border-color: #a83a4e; color: #ff97a3; }
+  #list {
+    max-height: 150px; overflow-y: auto; margin-top: 6px;
+    background: #0a0d14; border: 1px solid #232b40; border-radius: 4px;
+  }
+  #list .item { padding: 5px 8px; border-bottom: 1px solid #161c2b; display: flex; gap: 6px; }
+  #list .item:last-child { border-bottom: none; }
+  #list .no { color: #ffa62e; font: bold 11px Consolas; min-width: 22px; }
+  #list .body { flex: 1; min-width: 0; }
+  #list .who { color: #2fd4ff; font-size: 11px; }
+  #list .txt { color: #9aa8c8; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #list .vc { color: #8b94ad; font-size: 10px; white-space: nowrap; }
+  #list .empty { color: #5b6478; padding: 10px; text-align: center; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+  label { color: #8b94ad; font-size: 12px; }
+  input[type="number"], input[type="text"], select {
+    background: #0a0d14; border: 1px solid #33405f; border-radius: 4px;
+    color: #dfe4f0; padding: 4px 6px; font-size: 12px;
+  }
+  input[type="number"] { width: 52px; }
+  input[type="text"] { width: 130px; }
+  #banner {
+    display: none; margin: 10px 12px 0; padding: 8px 10px; border-radius: 4px; font-size: 12px;
+  }
+  #banner.err { display: block; background: #2c0f14; border: 1px solid #ff4d5e; color: #ff97a3; }
+  #banner.ok { display: block; background: #0c281a; border: 1px solid #31e89b; color: #57e39a; }
+  #banner.warn { display: block; background: #2c2409; border: 1px solid #ffd23e; color: #ffe28a; }
+  #queue { margin-top: 8px; background: #0a0d14; border: 1px solid #232b40; border-radius: 4px; max-height: 190px; overflow-y: auto; }
+  #queue .q { padding: 6px 8px; border-bottom: 1px solid #161c2b; }
+  #queue .q:last-child { border-bottom: none; }
+  #queue .line1 { display: flex; justify-content: space-between; font: 11px Consolas; }
+  #queue .st.done { color: #31e89b; }
+  #queue .st.fail { color: #ff4d5e; }
+  #queue .st.skipped { color: #8b94ad; }
+  #queue .st.downloading, #queue .st.resolving { color: #2fd4ff; }
+  #queue .st.pending { color: #8b94ad; }
+  .pbar { height: 6px; background: #1a2133; border-radius: 3px; margin-top: 4px; overflow: hidden; }
+  .pbar > div { height: 100%; background: #b5761a; width: 0%; transition: width .4s; }
+  #sum { font: 11px Consolas; color: #8b94ad; margin-top: 6px; }
+  .hint { color: #5b6478; font-size: 11px; margin-top: 4px; }
+</style>
+</head>
+<body>
+  <h3>
+    <span>X 视频批量下载器</span>
+    <span class="right">
+      <span>网络</span><span class="led" id="netLed"></span>
+      <button id="btnNet">测试</button>
+    </span>
+  </h3>
+
+  <div id="banner"></div>
+
+  <div class="sec">
+    <div class="title">
+      <span>当前页视频帖子（<span id="n">0</span> 个）</span>
+      <span>
+        <button id="btnScan">刷新</button>
+        <button id="btnReset" title="清掉之前扫到的, 重新扫">重新扫</button>
+        <button id="btnScroll">开始滚动加载</button>
+      </span>
+    </div>
+    <div id="list"><div class="empty">先在 x.com 打开一个时间线/媒体页, 然后点「刷新」</div></div>
+    <div class="hint">列表按页面顺序编号（1 = 页面最上面那个视频帖子）</div>
+  </div>
+
+  <div class="sec">
+    <div class="title"><span>下载设置</span></div>
+    <div class="row">
+      <label>从第</label>
+      <input type="number" id="inStart" value="1" min="1">
+      <label>个视频帖子开始</label>
+      <label style="margin-left:12px">画质</label>
+      <select id="selQ">
+        <option value="0">最高</option>
+        <option value="1080">1080p</option>
+        <option value="720">720p</option>
+        <option value="480">480p</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>保存子目录</label>
+      <input type="text" id="inSub" value="X视频">
+      <label><input type="checkbox" id="ckAsk"> 每次询问位置</label>
+    </div>
+    <div class="hint">实际位置 = 浏览器下载目录 + 子目录（Edge: 设置 → 下载 → 位置）</div>
+    <div class="row">
+      <button class="primary" id="btnGo">▶ 开始下载</button>
+      <button class="danger" id="btnStop" disabled>■ 停止</button>
+      <button id="btnClear">清空队列</button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="title"><span>下载队列</span><span id="qstate"></span></div>
+    <div id="queue"><div class="empty">还没有任务</div></div>
+    <div id="sum"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

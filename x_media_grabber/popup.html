@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { width: 430px; font: 13px/1.5 system-ui, "Microsoft YaHei", sans-serif; margin: 0; padding: 12px; }
+  h3 { margin: 0 0 8px; font-size: 14px; }
+  .row { display: flex; gap: 8px; margin: 8px 0; }
+  button { padding: 6px 12px; cursor: pointer; }
+  button:disabled { color: #999; cursor: default; }
+  #status { min-height: 18px; color: #555; }
+  .ok { color: #0a7d33; }
+  .err { color: #c00; }
+  label { font-size: 12px; color: #666; }
+  textarea#out { width: 100%; height: 130px; box-sizing: border-box; font: 12px Consolas, monospace; resize: vertical; }
+  input#url { width: 100%; box-sizing: border-box; margin: 4px 0 8px; padding: 4px 6px; }
+</style>
+</head>
+<body>
+  <h3>X 媒体页 URL 抓取</h3>
+  <label>目标媒体页（留空 = 直接用当前标签页）</label>
+  <input id="url" type="text" placeholder="https://x.com/teemilerQwQ/media">
+  <div id="status">未开始</div>
+  <div class="row">
+    <button id="start">开始抓取</button>
+    <button id="stop" disabled>停止</button>
+  </div>
+  <div class="row">
+    <button id="save" disabled>保存到…</button>
+    <button id="dl" disabled>下载 txt</button>
+    <button id="copy" disabled>复制全部</button>
+  </div>
+  <label>结果预览（共 <span id="n">0</span> 条）</label>
+  <textarea id="out" readonly placeholder="点「开始抓取」后，这里实时显示抓到的 URL…"></textarea>
+  <script src="popup.js"></script>
+</body>
+</html>
